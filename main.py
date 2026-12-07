@@ -1,10 +1,25 @@
 import os
+from pathlib import Path
+
+try:
+    load_dotenv = __import__("dotenv").load_dotenv
+except ModuleNotFoundError:
+    def load_dotenv():
+        env_file = Path(".env")
+        if env_file.exists():
+            for line in env_file.read_text().splitlines():
+                key, separator, value = line.partition("=")
+                if separator and key.strip() and not key.strip().startswith("#"):
+                    os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
+# Load environment variables from .env file
+load_dotenv()
+
 app = FastAPI(title="Text Analyzer API")
 
-# Load API key from environment variable
 VALID_API_KEY = os.getenv("API_KEY")
 
 class TextInput(BaseModel):
