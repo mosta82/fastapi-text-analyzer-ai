@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 
 try:
@@ -34,11 +35,15 @@ def analyze_text(data: TextInput, x_api_key: str | None = Header(default=None)):
     words = data.text.split()
     word_count = len(words)
     char_count = len(data.text)
+    # Count sentences split by terminal punctuation marks
+    sentences = [s.strip() for s in re.split(r"[.!?]+", data.text) if s.strip()]
+    sentence_count = len(sentences)
     # Estimate reading time assuming 200 words per minute
     reading_time_sec = round((word_count / 200) * 60, 2)
 
     return {
         "word_count": word_count,
         "character_count": char_count,
+        "sentence_count": sentence_count,
         "estimated_reading_time_seconds": reading_time_sec
     }
