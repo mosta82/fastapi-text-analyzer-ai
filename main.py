@@ -1,9 +1,11 @@
+import os
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="Text Analyzer API")
 
-VALID_API_KEY = "my-secret-api-key-123"
+# Load API key from environment variable
+VALID_API_KEY = os.getenv("API_KEY")
 
 class TextInput(BaseModel):
     text: str
@@ -11,7 +13,7 @@ class TextInput(BaseModel):
 @app.post("/analyze")
 def analyze_text(data: TextInput, x_api_key: str | None = Header(default=None)):
     # Validate API key from request header
-    if x_api_key != VALID_API_KEY:
+    if not VALID_API_KEY or x_api_key != VALID_API_KEY:
         raise HTTPException(status_code=401, detail="Invalid or missing API Key")
 
     words = data.text.split()
