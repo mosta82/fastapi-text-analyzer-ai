@@ -69,3 +69,24 @@ def summarize_text(data: TextInput, x_api_key: str | None = Header(default=None)
     )
 
     return {"summary": response.text}
+
+@app.post("/sentiment")
+def analyze_sentiment(data: TextInput, x_api_key: str | None = Header(default=None)):
+    # Validate API key from request header
+    if not VALID_API_KEY or x_api_key != VALID_API_KEY:
+        raise HTTPException(status_code=401, detail="Invalid or missing API Key")
+
+    if not gemini_client:
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not configured")
+
+    # Classify text sentiment and provide a brief reason
+    response = gemini_client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=(
+            "Classify the sentiment of the following text as Positive, Negative, "
+            "or Neutral, followed by a concise one-sentence reason:\n\n"
+            f"{data.text}"
+        ),
+    )
+
+    return {"sentiment": response.text}
